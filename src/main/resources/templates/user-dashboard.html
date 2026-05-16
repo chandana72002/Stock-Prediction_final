@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard · StockPulse</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/site-theme.css">
+    <script src="/js/theme-switcher.js" defer></script>
+    <script src="/js/app-ui.js" defer></script>
+</head>
+<body>
+
+<div class="app-shell">
+    <aside class="app-sidebar" data-sidebar>
+        <div class="sidebar-brand">
+            <div class="sidebar-brand-mark">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <div>
+                <strong>StockPulse</strong>
+                <span>Investor workspace</span>
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <span class="sidebar-label">Workspace</span>
+            <nav class="sidebar-nav">
+                <a href="/user-dashboard" class="nav-link active">
+                    <span><i class="fas fa-house"></i> Dashboard</span>
+                    <span class="nav-pill">Live</span>
+                </a>
+                <a href="/prediction" class="nav-link">
+                    <span><i class="fas fa-robot"></i> Prediction</span>
+                </a>
+                <a href="/trends" class="nav-link">
+                    <span><i class="fas fa-chart-line"></i> Trends</span>
+                </a>
+                <a href="/live-price" class="nav-link">
+                    <span><i class="fas fa-bolt"></i> Live Price</span>
+                </a>
+                <a href="/history" class="nav-link">
+                    <span><i class="fas fa-clock-rotate-left"></i> History</span>
+                </a>
+                <a href="/chart" class="nav-link">
+                    <span><i class="fas fa-chart-column"></i> Analytics</span>
+                </a>
+                <a href="/performance" class="nav-link">
+                    <span><i class="fas fa-chart-pie"></i> Performance</span>
+                </a>
+                <a href="/logout" class="nav-link">
+                    <span><i class="fas fa-right-from-bracket"></i> Logout</span>
+                </a>
+            </nav>
+        </div>
+
+        <div class="sidebar-foot">
+            <strong>Session summary</strong>
+            <p>Jump between signal generation, quote checks, charting, and portfolio review without leaving the workspace.</p>
+        </div>
+    </aside>
+
+    <main class="shell-main">
+        <div class="mobile-bar">
+            <div class="brand-lockup">
+                <div class="brand-mark">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="brand-copy">
+                    <strong>StockPulse</strong>
+                    <span>User dashboard</span>
+                </div>
+            </div>
+            <button class="shell-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Toggle navigation">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <header class="topbar">
+            <div class="headline-block">
+                <h1>Welcome back, <span th:text="${username}">User</span></h1>
+                <p>Track active prediction performance, review risk posture, and move directly into the next trading task.</p>
+            </div>
+
+            <div class="topbar-actions">
+                <span class="status-pill pill-info" data-local-clock>Market clock</span>
+                <span class="status-pill pill-neutral" th:text="${email}">user@example.com</span>
+                <a href="/logout" class="button-secondary">Logout</a>
+            </div>
+        </header>
+
+        <section class="page-section">
+            <div class="stats-grid stats-grid-dashboard">
+                <article class="metric-card">
+                    <div>
+                        <div class="metric-label">Portfolio Value</div>
+                        <div class="metric-value">₹ <span th:text="${portfolioValue}">0</span></div>
+                    </div>
+                    <span class="metric-trend is-positive">Capital deployed</span>
+                </article>
+
+                <article class="metric-card">
+                    <div>
+                        <div class="metric-label">Daily P&amp;L</div>
+                        <div class="metric-value">₹ <span th:text="${dailyPnL}">0</span></div>
+                    </div>
+                    <span class="metric-trend is-positive">Daily estimate</span>
+                </article>
+
+                <article class="metric-card">
+                    <div>
+                        <div class="metric-label">Prediction Accuracy</div>
+                        <div class="metric-value"><span th:text="${accuracy}">0</span>%</div>
+                    </div>
+                    <span class="metric-trend is-positive">Hit rate</span>
+                </article>
+
+                <article class="metric-card">
+                    <div>
+                        <div class="metric-label">Sharpe Ratio</div>
+                        <div class="metric-value"><span th:text="${sharpeRatio}">0</span></div>
+                    </div>
+                    <span class="metric-trend is-neutral">Risk-adjusted</span>
+                </article>
+
+                <article class="metric-card">
+                    <div>
+                        <div class="metric-label">Risk Score</div>
+                        <div class="metric-value">₹ <span th:text="${riskScore}">0</span></div>
+                    </div>
+                    <span class="metric-trend is-negative">Exposure model</span>
+                </article>
+
+                <article class="metric-card">
+                    <div>
+                        <div class="metric-label">Risk Level</div>
+                        <div class="metric-value" th:text="${riskLevel}">LOW</div>
+                    </div>
+                    <span class="metric-trend"
+                          th:classappend="${riskLevel == 'LOW'} ? ' is-positive' : (${riskLevel == 'MEDIUM'} ? ' is-neutral' : ' is-negative')"
+                          th:text="${riskLevel == 'LOW'} ? 'Controlled' : (${riskLevel == 'MEDIUM'} ? 'Balanced' : 'Elevated')">
+                        Controlled
+                    </span>
+                </article>
+            </div>
+
+            <div class="quick-grid quick-grid-dashboard">
+                <a href="/prediction" class="action-card">
+                    <div class="panel-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <strong>Prediction Studio</strong>
+                    <p>Generate a new stock call with amount sizing and route the result straight into history.</p>
+                </a>
+
+                <a href="/trends" class="action-card">
+                    <div class="panel-icon">
+                        <i class="fas fa-wave-square"></i>
+                    </div>
+                    <strong>Trend Desk</strong>
+                    <p>Check whether a symbol is trending up, down, or sideways before committing capital.</p>
+                </a>
+
+                <a href="/live-price" class="action-card">
+                    <div class="panel-icon">
+                        <i class="fas fa-satellite-dish"></i>
+                    </div>
+                    <strong>Live Quote Check</strong>
+                    <p>Inspect current market pricing, range, open, and day movement from the same shell.</p>
+                </a>
+            </div>
+
+            <div class="dual-grid">
+                <section class="table-card">
+                    <div class="panel-head">
+                        <div>
+                            <h2>Recent Predictions</h2>
+                            <p class="panel-copy">Latest entries captured by your prediction and trend workflows.</p>
+                        </div>
+                        <a href="/history" class="inline-link">Open full history</a>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(recentPredictions)}" class="empty-state">
+                        <i class="fas fa-box-open"></i>
+                        <div>
+                            <strong>No predictions yet</strong>
+                            <p>Start with a stock prediction or trend analysis to populate the dashboard.</p>
+                        </div>
+                    </div>
+
+                    <div th:if="${!#lists.isEmpty(recentPredictions)}" class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Symbol</th>
+                                    <th>Trend</th>
+                                    <th>Current Price</th>
+                                    <th>Amount</th>
+                                    <th>Time</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="p : ${recentPredictions}">
+                                    <td>
+                                        <span class="table-symbol">
+                                            <span class="symbol-dot"></span>
+                                            <span th:text="${p.stockSymbol}">AAPL</span>
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="tag"
+                                              th:classappend="${p.trend == 'UPTREND'} ? ' tag-positive' : (${p.trend == 'DOWNTREND'} ? ' tag-negative' : ' tag-neutral')"
+                                              th:text="${p.trend}">UPTREND</span>
+                                    </td>
+                                    <td th:text="${#numbers.formatDecimal(p.currentPrice, 1, 2)}">0.00</td>
+                                    <td th:text="${#numbers.formatDecimal(p.amount, 1, 2)}">0.00</td>
+                                    <td th:text="${#temporals.format(p.dateTime, 'dd MMM, HH:mm')}">17 Mar, 10:00</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="info-card">
+                    <div class="panel-head">
+                        <div>
+                            <h2>Account View</h2>
+                            <p class="panel-copy">A concise operational summary of your current session and risk posture.</p>
+                        </div>
+                    </div>
+
+                    <div class="metric-list">
+                        <div class="metric-row">
+                            <div>
+                                <strong>Logged in as</strong>
+                                <p>User identity for dashboard and history routes.</p>
+                            </div>
+                            <span class="tag pill-info" th:text="${username}">User</span>
+                        </div>
+
+                        <div class="metric-row">
+                            <div>
+                                <strong>Email</strong>
+                                <p>Used as the current account record in the profile controller.</p>
+                            </div>
+                            <span class="tag pill-neutral" th:text="${email}">user@example.com</span>
+                        </div>
+
+                        <div class="metric-row">
+                            <div>
+                                <strong>Risk posture</strong>
+                                <p>Derived from portfolio value and accuracy to flag overall account exposure.</p>
+                            </div>
+                            <span class="tag"
+                                  th:classappend="${riskLevel == 'LOW'} ? ' tag-positive' : (${riskLevel == 'MEDIUM'} ? ' tag-neutral' : ' tag-negative')"
+                                  th:text="${riskLevel}">LOW</span>
+                        </div>
+
+                        <div class="metric-row">
+                            <div>
+                                <strong>Next steps</strong>
+                                <p>Use analytics for chart context or performance for win-rate review.</p>
+                            </div>
+                            <a href="/chart" class="inline-link">Open analytics</a>
+                        </div>
+                    </div>
+
+                    <div class="actions-row" style="margin-top: 18px;">
+                        <a href="/performance" class="button-secondary">Performance</a>
+                        <a href="/history" class="button-secondary">History</a>
+                    </div>
+                </section>
+            </div>
+        </section>
+    </main>
+</div>
+
+</body>
+</html>

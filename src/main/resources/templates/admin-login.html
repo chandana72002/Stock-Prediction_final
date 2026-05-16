@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login · StockPulse</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/site-theme.css">
+    <script src="/js/theme-switcher.js" defer></script>
+    <script src="/js/app-ui.js" defer></script>
+</head>
+<body class="page-auth">
+
+<div class="home-shell">
+    <div class="auth-shell">
+        <section class="glass-panel auth-aside">
+            <div>
+                <span class="eyebrow">
+                    <span class="eyebrow-dot"></span>
+                    Administrative access
+                </span>
+                <h1 style="margin-top: 18px;">Operate the platform from one control surface.</h1>
+                <p style="margin-top: 16px;">
+                    The admin console focuses on user management, prediction oversight,
+                    aggregate analytics, and platform-level totals.
+                </p>
+            </div>
+
+            <div class="auth-points">
+                <div class="auth-point">
+                    <strong>User records</strong>
+                    <p>Inspect the registered user base and remove accounts when necessary.</p>
+                </div>
+                <div class="auth-point">
+                    <strong>Prediction oversight</strong>
+                    <p>See submitted stocks, invested amounts, price snapshots, and dates across the platform.</p>
+                </div>
+                <div class="auth-point">
+                    <strong>System analytics</strong>
+                    <p>Review total users, total predictions, and the overall activity profile.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="glass-panel auth-panel">
+            <div class="auth-header">
+                <div class="brand-lockup">
+                    <div class="brand-mark">
+                        <i class="fas fa-user-shield"></i>
+                    </div>
+                    <div class="brand-copy">
+                        <strong>StockPulse Admin</strong>
+                        <span>Restricted operations console</span>
+                    </div>
+                </div>
+                <div>
+                    <h2>Admin login</h2>
+                    <p>Authenticate to access analytics, users, and prediction monitoring.</p>
+                </div>
+            </div>
+
+            <div th:if="${error}" class="error-banner">
+                <i class="fas fa-circle-exclamation"></i>
+                <span th:text="${error}">Invalid admin credentials</span>
+            </div>
+
+            <form class="auth-form" action="/admin-login" method="post">
+                <div>
+                    <label class="label" for="admin-email">Email</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-envelope"></i>
+                        <input id="admin-email" class="text-input" type="email" name="email" placeholder="admin@gmail.com" required>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="label" for="admin-password">Password</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-lock"></i>
+                        <input id="admin-password" class="text-input" type="password" name="password" placeholder="Enter admin password" required>
+                    </div>
+                </div>
+
+                <button class="submit-button" type="submit">
+                    Enter Admin Console
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <span class="auth-meta">Need the investor workspace? <a href="/login" class="inline-link">Go to user login</a></span>
+                <span class="auth-meta">Back to public entry <a href="/" class="inline-link">Home</a></span>
+            </div>
+        </section>
+    </div>
+</div>
+
+</body>
+</html>

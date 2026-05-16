@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard · StockPulse</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/site-theme.css">
+    <script src="/js/theme-switcher.js" defer></script>
+    <script src="/js/app-ui.js" defer></script>
+</head>
+<body>
+
+<div class="app-shell">
+    <aside class="app-sidebar" data-sidebar>
+        <div class="sidebar-brand">
+            <div class="sidebar-brand-mark"><i class="fas fa-user-shield"></i></div>
+            <div>
+                <strong>StockPulse Admin</strong>
+                <span>Operations console</span>
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <span class="sidebar-label">Operations</span>
+            <nav class="sidebar-nav">
+                <a href="/admin-dashboard" class="nav-link active">
+                    <span><i class="fas fa-chart-pie"></i> Dashboard</span>
+                    <span class="nav-pill">Admin</span>
+                </a>
+                <a href="/admin-users" class="nav-link">
+                    <span><i class="fas fa-users"></i> Users</span>
+                </a>
+                <a href="/admin-analytics" class="nav-link">
+                    <span><i class="fas fa-chart-line"></i> Analytics</span>
+                </a>
+                <a href="/admin-predictions" class="nav-link">
+                    <span><i class="fas fa-table"></i> Predictions</span>
+                </a>
+                <a href="/logout" class="nav-link">
+                    <span><i class="fas fa-right-from-bracket"></i> Logout</span>
+                </a>
+            </nav>
+        </div>
+
+        <div class="sidebar-foot">
+            <strong>Admin overview</strong>
+            <p>Track platform growth, inspect system totals, and branch into user or prediction management.</p>
+        </div>
+    </aside>
+
+    <main class="shell-main">
+        <div class="mobile-bar">
+            <div class="brand-lockup">
+                <div class="brand-mark"><i class="fas fa-user-shield"></i></div>
+                <div class="brand-copy">
+                    <strong>StockPulse Admin</strong>
+                    <span>Dashboard</span>
+                </div>
+            </div>
+            <button class="shell-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Toggle navigation">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <header class="topbar">
+            <div class="headline-block">
+                <h1>Admin Dashboard</h1>
+                <p>Monitor user growth and total prediction activity from a single operational control surface.</p>
+            </div>
+
+            <div class="topbar-actions">
+                <span class="status-pill pill-info" data-local-clock>Clock</span>
+                <a href="/logout" class="button-secondary">Logout</a>
+            </div>
+        </header>
+
+        <section class="page-section">
+            <div class="stats-grid stats-grid-split">
+                <article class="metric-card">
+                    <div class="metric-label">Total Users</div>
+                    <div class="metric-value" th:attr="data-counter=${totalUsers}" th:text="${totalUsers}">0</div>
+                    <span class="metric-trend is-positive">Registered accounts</span>
+                </article>
+
+                <article class="metric-card">
+                    <div class="metric-label">Total Predictions</div>
+                    <div class="metric-value" th:attr="data-counter=${totalPredictions}" th:text="${totalPredictions}">0</div>
+                    <span class="metric-trend is-neutral">System activity</span>
+                </article>
+            </div>
+
+            <div class="quick-grid">
+                <a href="/admin-users" class="action-card">
+                    <div class="panel-icon"><i class="fas fa-users"></i></div>
+                    <strong>Manage Users</strong>
+                    <p>Inspect account records, review roles, and remove entries when required.</p>
+                </a>
+
+                <a href="/admin-analytics" class="action-card">
+                    <div class="panel-icon"><i class="fas fa-chart-line"></i></div>
+                    <strong>Analytics</strong>
+                    <p>See the overall composition of the platform in chart form.</p>
+                </a>
+
+                <a href="/admin-predictions" class="action-card">
+                    <div class="panel-icon"><i class="fas fa-table"></i></div>
+                    <strong>Prediction Oversight</strong>
+                    <p>Audit stored predictions across users, symbols, amounts, and dates.</p>
+                </a>
+            </div>
+
+            <section class="chart-panel">
+                <div class="panel-head">
+                    <div>
+                        <h2>System Overview</h2>
+                        <p class="panel-copy">Simple comparison of registered users and total predictions saved by the platform.</p>
+                    </div>
+                </div>
+                <canvas id="adminChart"></canvas>
+            </section>
+        </section>
+    </main>
+</div>
+
+<script src="/js/chart-theme.js"></script>
+<script th:inline="javascript">
+    const users = [[${totalUsers}]];
+    const predictions = [[${totalPredictions}]];
+    let adminChart;
+
+    const buildAdminChart = () => {
+        const canvas = document.getElementById('adminChart');
+        if (!canvas) {
+            return;
+        }
+
+        const tokens = window.chartTheme
+            ? window.chartTheme.readTokens()
+            : {
+                accent: '#4f8cff',
+                success: '#10b981',
+                line: 'rgba(148, 163, 184, 0.2)',
+                textMuted: '#94a3b8'
+            };
+
+        if (adminChart) {
+            adminChart.destroy();
+        }
+
+        adminChart = new Chart(canvas, {
+            type: 'bar',
+            data: {
+                labels: ['Users', 'Predictions'],
+                datasets: [{
+                    data: [users, predictions],
+                    backgroundColor: [tokens.accent, tokens.success],
+                    borderRadius: 12,
+                    maxBarThickness: 72
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: tokens.textMuted }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: tokens.line },
+                        ticks: { color: tokens.textMuted }
+                    }
+                }
+            }
+        });
+    };
+
+    buildAdminChart();
+    window.addEventListener('theme:change', buildAdminChart);
+</script>
+
+</body>
+</html>

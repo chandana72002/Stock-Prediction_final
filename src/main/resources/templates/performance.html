@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Performance · StockPulse</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/site-theme.css">
+    <script src="/js/theme-switcher.js" defer></script>
+    <script src="/js/app-ui.js" defer></script>
+</head>
+<body>
+
+<div class="app-shell">
+    <aside class="app-sidebar" data-sidebar>
+        <div class="sidebar-brand">
+            <div class="sidebar-brand-mark"><i class="fas fa-chart-line"></i></div>
+            <div>
+                <strong>StockPulse</strong>
+                <span>Investor workspace</span>
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <span class="sidebar-label">Workspace</span>
+            <nav class="sidebar-nav">
+                <a href="/user-dashboard" class="nav-link"><span><i class="fas fa-house"></i> Dashboard</span></a>
+                <a href="/prediction" class="nav-link"><span><i class="fas fa-robot"></i> Prediction</span></a>
+                <a href="/trends" class="nav-link"><span><i class="fas fa-chart-line"></i> Trends</span></a>
+                <a href="/live-price" class="nav-link"><span><i class="fas fa-bolt"></i> Live Price</span></a>
+                <a href="/history" class="nav-link"><span><i class="fas fa-clock-rotate-left"></i> History</span></a>
+                <a href="/chart" class="nav-link"><span><i class="fas fa-chart-column"></i> Analytics</span></a>
+                <a href="/performance" class="nav-link active"><span><i class="fas fa-chart-pie"></i> Performance</span><span class="nav-pill">Stats</span></a>
+                <a href="/logout" class="nav-link"><span><i class="fas fa-right-from-bracket"></i> Logout</span></a>
+            </nav>
+        </div>
+
+        <div class="sidebar-foot">
+            <strong>Accuracy review</strong>
+            <p>Measure the ratio of correct versus incorrect outcomes across your stored predictions.</p>
+        </div>
+    </aside>
+
+    <main class="shell-main">
+        <div class="mobile-bar">
+            <div class="brand-lockup">
+                <div class="brand-mark"><i class="fas fa-chart-line"></i></div>
+                <div class="brand-copy">
+                    <strong>StockPulse</strong>
+                    <span>Performance</span>
+                </div>
+            </div>
+            <button class="shell-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Toggle navigation">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <header class="topbar">
+            <div class="headline-block">
+                <h1>Prediction Performance</h1>
+                <p>Review total calls, correct outcomes, incorrect outcomes, and the overall accuracy rate.</p>
+            </div>
+
+            <div class="topbar-actions">
+                <a href="/history" class="button-secondary">History</a>
+            </div>
+        </header>
+
+        <section class="page-section">
+            <div class="stats-grid">
+                <article class="metric-card">
+                    <div class="metric-label">Total Predictions</div>
+                    <div class="metric-value" th:attr="data-counter=${total}" th:text="${total}">0</div>
+                    <span class="metric-trend is-neutral">Volume</span>
+                </article>
+
+                <article class="metric-card">
+                    <div class="metric-label">Correct</div>
+                    <div class="metric-value" th:attr="data-counter=${correct}" th:text="${correct}">0</div>
+                    <span class="metric-trend is-positive">Wins</span>
+                </article>
+
+                <article class="metric-card">
+                    <div class="metric-label">Wrong</div>
+                    <div class="metric-value" th:attr="data-counter=${wrong}" th:text="${wrong}">0</div>
+                    <span class="metric-trend is-negative">Misses</span>
+                </article>
+
+                <article class="metric-card">
+                    <div class="metric-label">Accuracy</div>
+                    <div class="metric-value" th:attr="data-counter=${accuracy},data-decimals=1,data-suffix='%'" th:text="${accuracy} + '%'">0%</div>
+                    <span class="metric-trend"
+                          th:classappend="${accuracy >= 70} ? ' is-positive' : (${accuracy >= 40} ? ' is-neutral' : ' is-negative')"
+                          th:text="${accuracy >= 70} ? 'High confidence' : (${accuracy >= 40} ? 'Moderate' : 'Needs work')">
+                        High confidence
+                    </span>
+                </article>
+            </div>
+
+            <section class="summary-card">
+                <div class="panel-head">
+                    <div>
+                        <h2>Accuracy Signal</h2>
+                        <p class="panel-copy">A quick visual summary of your current hit rate.</p>
+                    </div>
+                </div>
+
+                <div class="progress-track">
+                    <div class="progress-bar" th:style="'--progress: ' + ${accuracy} + '%;'"></div>
+                </div>
+
+                <div class="chart-meta">
+                    <div class="micro-card">
+                        <span>Performance band</span>
+                        <strong th:text="${accuracy >= 70} ? 'Strong' : (${accuracy >= 40} ? 'Mixed' : 'Weak')">Strong</strong>
+                    </div>
+                    <div class="micro-card">
+                        <span>Interpretation</span>
+                        <strong th:text="${accuracy >= 70} ? 'Model output is consistent' : (${accuracy >= 40} ? 'Review strategy and timing' : 'Rework assumptions')">Consistent</strong>
+                    </div>
+                </div>
+            </section>
+
+            <section class="chart-panel">
+                <div class="panel-head">
+                    <div>
+                        <h2>Correct vs Wrong</h2>
+                        <p class="panel-copy">Doughnut chart comparing successful and unsuccessful calls.</p>
+                    </div>
+                </div>
+                <canvas id="performanceChart"></canvas>
+            </section>
+        </section>
+    </main>
+</div>
+
+<script src="/js/chart-theme.js"></script>
+<script th:inline="javascript">
+    const correct = [[${correct}]];
+    const wrong = [[${wrong}]];
+    let performanceChart;
+
+    const buildPerformanceChart = () => {
+        const canvas = document.getElementById('performanceChart');
+        if (!canvas) {
+            return;
+        }
+
+        const tokens = window.chartTheme
+            ? window.chartTheme.readTokens()
+            : {
+                success: '#22c55e',
+                danger: '#ef4444',
+                line: 'rgba(148, 163, 184, 0.2)',
+                textMuted: '#94a3b8'
+            };
+
+        if (performanceChart) {
+            performanceChart.destroy();
+        }
+
+        performanceChart = new Chart(canvas, {
+            type: 'doughnut',
+            data: {
+                labels: ['Correct', 'Wrong'],
+                datasets: [{
+                    data: [correct, wrong],
+                    backgroundColor: [tokens.success, tokens.danger],
+                    borderColor: tokens.line,
+                    borderWidth: 2,
+                    hoverOffset: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                cutout: '68%',
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            usePointStyle: true,
+                            pointStyle: 'circle',
+                            padding: 18,
+                            color: tokens.textMuted
+                        }
+                    }
+                }
+            }
+        });
+    };
+
+    buildPerformanceChart();
+    window.addEventListener('theme:change', buildPerformanceChart);
+</script>
+
+</body>
+</html>

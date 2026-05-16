@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Prediction · StockPulse</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/site-theme.css">
+    <script src="/js/theme-switcher.js" defer></script>
+    <script src="/js/app-ui.js" defer></script>
+</head>
+<body>
+
+<div class="app-shell">
+    <aside class="app-sidebar" data-sidebar>
+        <div class="sidebar-brand">
+            <div class="sidebar-brand-mark"><i class="fas fa-chart-line"></i></div>
+            <div>
+                <strong>StockPulse</strong>
+                <span>Investor workspace</span>
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <span class="sidebar-label">Workspace</span>
+            <nav class="sidebar-nav">
+                <a href="/user-dashboard" class="nav-link"><span><i class="fas fa-house"></i> Dashboard</span></a>
+                <a href="/prediction" class="nav-link active"><span><i class="fas fa-robot"></i> Prediction</span><span class="nav-pill">AI</span></a>
+                <a href="/trends" class="nav-link"><span><i class="fas fa-chart-line"></i> Trends</span></a>
+                <a href="/live-price" class="nav-link"><span><i class="fas fa-bolt"></i> Live Price</span></a>
+                <a href="/history" class="nav-link"><span><i class="fas fa-clock-rotate-left"></i> History</span></a>
+                <a href="/chart" class="nav-link"><span><i class="fas fa-chart-column"></i> Analytics</span></a>
+                <a href="/performance" class="nav-link"><span><i class="fas fa-chart-pie"></i> Performance</span></a>
+                <a href="/logout" class="nav-link"><span><i class="fas fa-right-from-bracket"></i> Logout</span></a>
+            </nav>
+        </div>
+
+        <div class="sidebar-foot">
+            <strong>Prediction workflow</strong>
+            <p>Pick a symbol, size the amount, submit once, then inspect the result screen and history.</p>
+        </div>
+    </aside>
+
+    <main class="shell-main">
+        <div class="mobile-bar">
+            <div class="brand-lockup">
+                <div class="brand-mark"><i class="fas fa-chart-line"></i></div>
+                <div class="brand-copy">
+                    <strong>StockPulse</strong>
+                    <span>Prediction</span>
+                </div>
+            </div>
+            <button class="shell-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Toggle navigation">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <header class="topbar">
+            <div class="headline-block">
+                <h1>Prediction Studio</h1>
+                <p>Generate a market-direction call from live pricing and store the outcome directly in your dataset and history.</p>
+            </div>
+
+            <div class="topbar-actions">
+                <a href="/user-dashboard" class="button-secondary">Dashboard</a>
+            </div>
+        </header>
+
+        <section class="form-layout">
+            <section class="form-card">
+                <div class="panel-head">
+                    <div>
+                        <h2>Run a prediction</h2>
+                        <p class="panel-copy">Enter the stock symbol and investment amount you want to evaluate.</p>
+                    </div>
+                </div>
+
+                <div th:if="${error}" class="error-banner" style="margin-bottom: 18px;">
+                    <i class="fas fa-circle-exclamation"></i>
+                    <span th:text="${error}">Invalid stock symbol</span>
+                </div>
+
+                <form class="form-stack" action="/predict" method="post">
+                    <div>
+                        <label class="label" for="prediction-stock">Stock Symbol</label>
+                        <input id="prediction-stock" class="text-input" type="text" name="stockName" placeholder="AAPL, MSFT, TCS" required data-uppercase>
+                    </div>
+
+                    <div class="preset-row">
+                        <button class="chip-button" type="button" data-fill-target="#prediction-stock" data-fill-value="AAPL">AAPL</button>
+                        <button class="chip-button" type="button" data-fill-target="#prediction-stock" data-fill-value="MSFT">MSFT</button>
+                        <button class="chip-button" type="button" data-fill-target="#prediction-stock" data-fill-value="TSLA">TSLA</button>
+                        <button class="chip-button" type="button" data-fill-target="#prediction-stock" data-fill-value="GOOGL">GOOGL</button>
+                        <button class="chip-button" type="button" data-fill-target="#prediction-stock" data-fill-value="TCS">TCS</button>
+                    </div>
+
+                    <div>
+                        <label class="label" for="prediction-amount">Investment Amount</label>
+                        <input id="prediction-amount" class="text-input" type="number" min="1" step="0.01" name="amount" placeholder="Enter amount in INR" required>
+                    </div>
+
+                    <div class="note-banner">
+                        <i class="fas fa-database"></i>
+                        <span>Successful predictions are stored in the database and appended to the ML dataset through the service layer.</span>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="submit-button" type="submit">
+                            Predict Trend
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                        <a href="/history" class="ghost-button">Open History</a>
+                    </div>
+                </form>
+            </section>
+
+            <aside class="info-card">
+                <div class="panel-head">
+                    <div>
+                        <h2>Before you submit</h2>
+                        <p class="panel-copy">This flow compares current and previous price data, then maps the percentage move to a simple trend class.</p>
+                    </div>
+                </div>
+
+                <div class="helper-list">
+                    <div class="helper-item">
+                        <div>
+                            <strong>UPTREND</strong>
+                            <p>Returned when the percentage move is greater than 1%.</p>
+                        </div>
+                        <span class="tag tag-positive">Bullish</span>
+                    </div>
+                    <div class="helper-item">
+                        <div>
+                            <strong>DOWNTREND</strong>
+                            <p>Returned when the percentage move is lower than -1%.</p>
+                        </div>
+                        <span class="tag tag-negative">Bearish</span>
+                    </div>
+                    <div class="helper-item">
+                        <div>
+                            <strong>SIDEWAYS</strong>
+                            <p>Used when the move stays inside the neutral threshold band.</p>
+                        </div>
+                        <span class="tag tag-neutral">Flat</span>
+                    </div>
+                </div>
+
+                <div class="result-banner" style="margin-top: 18px;">
+                    <strong>Suggested flow</strong>
+                    <p>Run a prediction, check the result page, then compare it against live-price and analytics views for more context.</p>
+                    <div class="actions-row">
+                        <a href="/live-price" class="button-secondary">Live Price</a>
+                        <a href="/chart" class="button-secondary">Analytics</a>
+                    </div>
+                </div>
+            </aside>
+        </section>
+    </main>
+</div>
+
+</body>
+</html>

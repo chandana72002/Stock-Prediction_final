@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register · StockPulse</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/site-theme.css">
+    <script src="/js/theme-switcher.js" defer></script>
+    <script src="/js/app-ui.js" defer></script>
+</head>
+<body class="page-auth">
+
+<div class="home-shell">
+    <div class="auth-shell">
+        <section class="glass-panel auth-aside">
+            <div>
+                <span class="eyebrow">
+                    <span class="eyebrow-dot"></span>
+                    Create your account
+                </span>
+                <h1 style="margin-top: 18px;">Create your investor workspace.</h1>
+                <p style="margin-top: 16px;">
+                    Registration unlocks the user dashboard, performance view, analytics charts,
+                    live quote checks, and full prediction history.
+                </p>
+            </div>
+
+            <div class="auth-points">
+                <div class="auth-point">
+                    <strong>Prediction history</strong>
+                    <p>Keep a record of symbols, current prices, change percentages, and outcomes.</p>
+                </div>
+                <div class="auth-point">
+                    <strong>Portfolio metrics</strong>
+                    <p>Review calculated value, P&amp;L, accuracy, Sharpe ratio, and risk posture.</p>
+                </div>
+                <div class="auth-point">
+                    <strong>Responsive interface</strong>
+                    <p>The new frontend works across desktop and mobile without breaking the route structure.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="glass-panel auth-panel">
+            <div class="auth-header">
+                <div class="brand-lockup">
+                    <div class="brand-mark">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <div class="brand-copy">
+                        <strong>StockPulse</strong>
+                        <span>Account onboarding</span>
+                    </div>
+                </div>
+                <div>
+                    <h2>Create account</h2>
+                    <p>Register once, then sign in to the investor dashboard.</p>
+                </div>
+            </div>
+
+            <div th:if="${error}" class="error-banner">
+                <i class="fas fa-circle-exclamation"></i>
+                <span th:text="${error}">Email already registered</span>
+            </div>
+
+            <form class="auth-form" action="/register" method="post">
+                <div>
+                    <label class="label" for="name">Full Name</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-user"></i>
+                        <input id="name" class="text-input" type="text" name="name" placeholder="Your full name" required>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="label" for="register-email">Email</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-envelope"></i>
+                        <input id="register-email" class="text-input" type="email" name="email" placeholder="name@example.com" required>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="label" for="register-password">Password</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-lock"></i>
+                        <input id="register-password" class="text-input" type="password" name="password" placeholder="Choose a strong password" required data-password-strength>
+                    </div>
+                </div>
+
+                <div class="strength-meter">
+                    <div class="strength-bars">
+                        <div class="strength-bar"></div>
+                        <div class="strength-bar"></div>
+                        <div class="strength-bar"></div>
+                    </div>
+                    <span class="auth-meta" data-strength-text>Use at least 8 characters</span>
+                </div>
+
+                <button class="submit-button" type="submit">
+                    Create Account
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <span class="auth-meta">Already registered? <a href="/login" class="inline-link">Sign in</a></span>
+                <span class="auth-meta">Need admin access? <a href="/admin-login" class="inline-link">Open admin login</a></span>
+            </div>
+        </section>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction Result · StockPulse</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/site-theme.css">
+    <script src="/js/theme-switcher.js" defer></script>
+    <script src="/js/app-ui.js" defer></script>
+</head>
+<body>
+
+<div class="app-shell">
+    <aside class="app-sidebar" data-sidebar>
+        <div class="sidebar-brand">
+            <div class="sidebar-brand-mark"><i class="fas fa-chart-line"></i></div>
+            <div>
+                <strong>StockPulse</strong>
+                <span>Investor workspace</span>
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <span class="sidebar-label">Workspace</span>
+            <nav class="sidebar-nav">
+                <a href="/user-dashboard" class="nav-link"><span><i class="fas fa-house"></i> Dashboard</span></a>
+                <a href="/prediction" class="nav-link active"><span><i class="fas fa-robot"></i> Prediction</span><span class="nav-pill">Result</span></a>
+                <a href="/trends" class="nav-link"><span><i class="fas fa-chart-line"></i> Trends</span></a>
+                <a href="/live-price" class="nav-link"><span><i class="fas fa-bolt"></i> Live Price</span></a>
+                <a href="/history" class="nav-link"><span><i class="fas fa-clock-rotate-left"></i> History</span></a>
+                <a href="/chart" class="nav-link"><span><i class="fas fa-chart-column"></i> Analytics</span></a>
+                <a href="/performance" class="nav-link"><span><i class="fas fa-chart-pie"></i> Performance</span></a>
+                <a href="/logout" class="nav-link"><span><i class="fas fa-right-from-bracket"></i> Logout</span></a>
+            </nav>
+        </div>
+
+        <div class="sidebar-foot">
+            <strong>Prediction saved</strong>
+            <p>The result below reflects the same record now stored in history and dataset output.</p>
+        </div>
+    </aside>
+
+    <main class="shell-main">
+        <div class="mobile-bar">
+            <div class="brand-lockup">
+                <div class="brand-mark"><i class="fas fa-chart-line"></i></div>
+                <div class="brand-copy">
+                    <strong>StockPulse</strong>
+                    <span>Prediction result</span>
+                </div>
+            </div>
+            <button class="shell-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Toggle navigation">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <header class="topbar">
+            <div class="headline-block">
+                <h1>Prediction Result</h1>
+                <p>The current and previous price relationship has been evaluated and mapped to a directional trend.</p>
+            </div>
+
+            <div class="topbar-actions">
+                <a href="/prediction" class="button-secondary">Run Again</a>
+            </div>
+        </header>
+
+        <section class="page-section">
+            <section class="result-card">
+                <div class="result-banner">
+                    <span class="tag"
+                          th:classappend="${result == 'UPTREND'} ? ' tag-positive' : (${result == 'DOWNTREND'} ? ' tag-negative' : ' tag-neutral')"
+                          th:text="${result}">UPTREND</span>
+                    <h2 th:text="${stock}">AAPL</h2>
+                    <p>Prediction complete. Use history, live-price, and analytics views to compare this result with broader context.</p>
+                </div>
+
+                <div class="split-stats" style="margin-top: 18px;">
+                    <div class="stat-box">
+                        <strong>Previous Price</strong>
+                        <span th:text="${#numbers.formatDecimal(previousPrice, 1, 2)}">0.00</span>
+                    </div>
+                    <div class="stat-box">
+                        <strong>Current Price</strong>
+                        <span th:text="${#numbers.formatDecimal(currentPrice, 1, 2)}">0.00</span>
+                    </div>
+                </div>
+
+                <div class="stat-box" style="margin-top: 18px;">
+                    <strong>Percentage Change</strong>
+                    <span th:text="${#numbers.formatDecimal(changePercent, 1, 2)} + '%'"
+                          th:style="${changePercent > 0} ? 'color: var(--success);' : (${changePercent < 0} ? 'color: var(--danger);' : 'color: var(--warning);')">0.00%</span>
+                </div>
+
+                <div style="margin-top: 18px;">
+                    <div class="progress-track">
+                        <div class="progress-bar"
+                             th:style="${result == 'UPTREND'} ? '--progress: 86%;' : (${result == 'DOWNTREND'} ? '--progress: 28%;' : '--progress: 50%;')"></div>
+                    </div>
+                </div>
+
+                <div class="result-actions" style="margin-top: 18px;">
+                    <a href="/prediction" class="button">New Prediction</a>
+                    <a href="/history" class="button-secondary">View History</a>
+                    <a href="/live-price" class="button-secondary">Live Price</a>
+                </div>
+            </section>
+        </section>
+    </main>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Analytics · StockPulse</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/site-theme.css">
+    <script src="/js/theme-switcher.js" defer></script>
+    <script src="/js/app-ui.js" defer></script>
+</head>
+<body>
+
+<div class="app-shell">
+    <aside class="app-sidebar" data-sidebar>
+        <div class="sidebar-brand">
+            <div class="sidebar-brand-mark"><i class="fas fa-user-shield"></i></div>
+            <div>
+                <strong>StockPulse Admin</strong>
+                <span>Operations console</span>
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <span class="sidebar-label">Operations</span>
+            <nav class="sidebar-nav">
+                <a href="/admin-dashboard" class="nav-link"><span><i class="fas fa-chart-pie"></i> Dashboard</span></a>
+                <a href="/admin-users" class="nav-link"><span><i class="fas fa-users"></i> Users</span></a>
+                <a href="/admin-analytics" class="nav-link active"><span><i class="fas fa-chart-line"></i> Analytics</span><span class="nav-pill">Mix</span></a>
+                <a href="/admin-predictions" class="nav-link"><span><i class="fas fa-table"></i> Predictions</span></a>
+                <a href="/logout" class="nav-link"><span><i class="fas fa-right-from-bracket"></i> Logout</span></a>
+            </nav>
+        </div>
+
+        <div class="sidebar-foot">
+            <strong>System metrics</strong>
+            <p>Inspect how user volume and prediction activity compare across the platform.</p>
+        </div>
+    </aside>
+
+    <main class="shell-main">
+        <div class="mobile-bar">
+            <div class="brand-lockup">
+                <div class="brand-mark"><i class="fas fa-user-shield"></i></div>
+                <div class="brand-copy">
+                    <strong>StockPulse Admin</strong>
+                    <span>Analytics</span>
+                </div>
+            </div>
+            <button class="shell-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Toggle navigation">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <header class="topbar">
+            <div class="headline-block">
+                <h1>Platform Analytics</h1>
+                <p>Review the current ratio between registered users and the prediction volume stored in the system.</p>
+            </div>
+
+            <div class="topbar-actions">
+                <a href="/admin-dashboard" class="button-secondary">Dashboard</a>
+            </div>
+        </header>
+
+        <section class="page-section">
+            <div class="stats-grid stats-grid-split">
+                <article class="metric-card">
+                    <div class="metric-label">Users</div>
+                    <div class="metric-value" th:attr="data-counter=${totalUsers}" th:text="${totalUsers}">0</div>
+                    <span class="metric-trend is-positive">Registered</span>
+                </article>
+
+                <article class="metric-card">
+                    <div class="metric-label">Predictions</div>
+                    <div class="metric-value" th:attr="data-counter=${totalPredictions}" th:text="${totalPredictions}">0</div>
+                    <span class="metric-trend is-neutral">Stored</span>
+                </article>
+            </div>
+
+            <section class="summary-card">
+                <div class="panel-head">
+                    <div>
+                        <h2>Platform Composition</h2>
+                        <p class="panel-copy">Administrative snapshot of how records are distributed right now.</p>
+                    </div>
+                </div>
+
+                <div class="chart-meta">
+                    <div class="micro-card">
+                        <span>User share</span>
+                        <strong th:text="${totalUsers}">0</strong>
+                    </div>
+                    <div class="micro-card">
+                        <span>Prediction share</span>
+                        <strong th:text="${totalPredictions}">0</strong>
+                    </div>
+                </div>
+            </section>
+
+            <section class="chart-panel">
+                <div class="panel-head">
+                    <div>
+                        <h2>Users vs Predictions</h2>
+                        <p class="panel-copy">Doughnut chart for high-level platform composition.</p>
+                    </div>
+                </div>
+                <canvas id="chart"></canvas>
+            </section>
+        </section>
+    </main>
+</div>
+
+<script src="/js/chart-theme.js"></script>
+<script th:inline="javascript">
+    const users = [[${totalUsers}]];
+    const predictions = [[${totalPredictions}]];
+    let analyticsChart;
+
+    const buildAnalyticsChart = () => {
+        const canvas = document.getElementById('chart');
+        if (!canvas) {
+            return;
+        }
+
+        const tokens = window.chartTheme
+            ? window.chartTheme.readTokens()
+            : {
+                accent: '#4f8cff',
+                success: '#10b981',
+                line: 'rgba(148, 163, 184, 0.2)',
+                textMuted: '#94a3b8'
+            };
+
+        if (analyticsChart) {
+            analyticsChart.destroy();
+        }
+
+        analyticsChart = new Chart(canvas, {
+            type: 'doughnut',
+            data: {
+                labels: ['Users', 'Predictions'],
+                datasets: [{
+                    data: [users, predictions],
+                    backgroundColor: [tokens.accent, tokens.success],
+                    borderColor: tokens.line,
+                    borderWidth: 2,
+                    hoverOffset: 12
+                }]
+            },
+            options: {
+                responsive: true,
+                cutout: '64%',
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            usePointStyle: true,
+                            pointStyle: 'circle',
+                            padding: 16,
+                            color: tokens.textMuted
+                        }
+                    }
+                }
+            }
+        });
+    };
+
+    buildAnalyticsChart();
+    window.addEventListener('theme:change', buildAnalyticsChart);
+</script>
+
+</body>
+</html>

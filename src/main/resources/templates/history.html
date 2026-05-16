@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>History · StockPulse</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/site-theme.css">
+    <script src="/js/theme-switcher.js" defer></script>
+    <script src="/js/app-ui.js" defer></script>
+</head>
+<body>
+
+<div class="app-shell">
+    <aside class="app-sidebar" data-sidebar>
+        <div class="sidebar-brand">
+            <div class="sidebar-brand-mark"><i class="fas fa-chart-line"></i></div>
+            <div>
+                <strong>StockPulse</strong>
+                <span>Investor workspace</span>
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <span class="sidebar-label">Workspace</span>
+            <nav class="sidebar-nav">
+                <a href="/user-dashboard" class="nav-link"><span><i class="fas fa-house"></i> Dashboard</span></a>
+                <a href="/prediction" class="nav-link"><span><i class="fas fa-robot"></i> Prediction</span></a>
+                <a href="/trends" class="nav-link"><span><i class="fas fa-chart-line"></i> Trends</span></a>
+                <a href="/live-price" class="nav-link"><span><i class="fas fa-bolt"></i> Live Price</span></a>
+                <a href="/history" class="nav-link active"><span><i class="fas fa-clock-rotate-left"></i> History</span><span class="nav-pill">Log</span></a>
+                <a href="/chart" class="nav-link"><span><i class="fas fa-chart-column"></i> Analytics</span></a>
+                <a href="/performance" class="nav-link"><span><i class="fas fa-chart-pie"></i> Performance</span></a>
+                <a href="/logout" class="nav-link"><span><i class="fas fa-right-from-bracket"></i> Logout</span></a>
+            </nav>
+        </div>
+
+        <div class="sidebar-foot">
+            <strong>Prediction archive</strong>
+            <p>Search and review captured symbols, trend calls, investment amounts, and timestamps.</p>
+        </div>
+    </aside>
+
+    <main class="shell-main">
+        <div class="mobile-bar">
+            <div class="brand-lockup">
+                <div class="brand-mark"><i class="fas fa-chart-line"></i></div>
+                <div class="brand-copy">
+                    <strong>StockPulse</strong>
+                    <span>History</span>
+                </div>
+            </div>
+            <button class="shell-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Toggle navigation">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <header class="topbar">
+            <div class="headline-block">
+                <h1>Prediction History</h1>
+                <p>Search across your stored prediction records and compare price, amount, change, trend, and correctness.</p>
+            </div>
+
+            <div class="topbar-actions">
+                <a href="/user-dashboard" class="button-secondary">Dashboard</a>
+            </div>
+        </header>
+
+        <section class="table-card">
+            <div class="table-tools">
+                <div>
+                    <h2>Stored Records</h2>
+                    <p class="panel-copy">Every prediction and trend submission saved for the logged-in user.</p>
+                </div>
+
+                <div class="search-wrap" th:if="${!#lists.isEmpty(list)}">
+                    <i class="fas fa-magnifying-glass"></i>
+                    <input class="search-input" type="search" placeholder="Filter by symbol or trend"
+                           data-filter-input="#history-table-body tr"
+                           data-empty-target="#history-filter-empty">
+                </div>
+            </div>
+
+            <div th:if="${#lists.isEmpty(list)}" class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <div>
+                    <strong>No prediction history yet</strong>
+                    <p>Use the prediction or trend pages to generate your first saved record.</p>
+                </div>
+            </div>
+
+            <div th:if="${!#lists.isEmpty(list)}">
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Symbol</th>
+                                <th>Current Price</th>
+                                <th>Change</th>
+                                <th>Amount</th>
+                                <th>Trend</th>
+                                <th>Status</th>
+                                <th>Captured At</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-table-body">
+                            <tr th:each="p : ${list}" th:attr="data-search=|${p.stockSymbol} ${p.trend} ${p.dateTime}|">
+                                <td>
+                                    <span class="table-symbol">
+                                        <span class="symbol-dot"></span>
+                                        <span th:text="${p.stockSymbol}">AAPL</span>
+                                    </span>
+                                </td>
+                                <td th:text="${#numbers.formatDecimal(p.currentPrice, 1, 2)}">0.00</td>
+                                <td th:text="${p.changePercent != null ? #numbers.formatDecimal(p.changePercent, 1, 2) + '%' : 'N/A'}">0.00%</td>
+                                <td th:text="${#numbers.formatDecimal(p.amount, 1, 2)}">0.00</td>
+                                <td>
+                                    <span class="tag"
+                                          th:classappend="${p.trend == 'UPTREND'} ? ' tag-positive' : (${p.trend == 'DOWNTREND'} ? ' tag-negative' : ' tag-neutral')"
+                                          th:text="${p.trend}">UPTREND</span>
+                                </td>
+                                <td>
+                                    <span class="tag" th:classappend="${p.correct} ? ' tag-positive' : ' tag-negative'" th:text="${p.correct} ? 'Correct' : 'Review'">Correct</span>
+                                </td>
+                                <td th:text="${#temporals.format(p.dateTime, 'dd MMM yyyy, HH:mm')}">17 Mar 2026, 10:00</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="history-filter-empty" class="empty-state" hidden>
+                    <i class="fas fa-filter-circle-xmark"></i>
+                    <div>
+                        <strong>No matching records</strong>
+                        <p>Try a different stock symbol or trend filter.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+</body>
+</html>

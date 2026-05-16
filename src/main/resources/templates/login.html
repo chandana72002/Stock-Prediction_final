@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login · StockPulse</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/site-theme.css">
+    <script src="/js/theme-switcher.js" defer></script>
+    <script src="/js/app-ui.js" defer></script>
+</head>
+<body class="page-auth">
+
+<div class="home-shell">
+    <div class="auth-shell">
+        <section class="glass-panel auth-aside">
+            <div>
+                <span class="eyebrow">
+                    <span class="eyebrow-dot"></span>
+                    Investor workspace
+                </span>
+                <h1 style="margin-top: 18px;">Return to your market workspace.</h1>
+                <p style="margin-top: 16px;">
+                    Access prediction history, analytics, live quote checks, and the
+                    portfolio dashboard from a single authenticated session.
+                </p>
+            </div>
+
+            <div class="auth-points">
+                <div class="auth-point">
+                    <strong>Dashboard-first navigation</strong>
+                    <p>Portfolio health, daily P&amp;L, risk score, and recent predictions at a glance.</p>
+                </div>
+                <div class="auth-point">
+                    <strong>Live decision support</strong>
+                    <p>Prediction, trend, chart, performance, and live-price screens stay one click away.</p>
+                </div>
+                <div class="auth-point">
+                    <strong>Separate admin entry</strong>
+                    <p>Administrative access remains isolated from the user trading interface.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="glass-panel auth-panel">
+            <div class="auth-header">
+                <div class="brand-lockup">
+                    <div class="brand-mark">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="brand-copy">
+                        <strong>StockPulse</strong>
+                        <span>User sign in</span>
+                    </div>
+                </div>
+                <div>
+                    <h2>Welcome back</h2>
+                    <p>Sign in to continue into your market workspace.</p>
+                </div>
+            </div>
+
+            <div th:if="${error}" class="error-banner">
+                <i class="fas fa-circle-exclamation"></i>
+                <span th:text="${error}">Invalid credentials</span>
+            </div>
+
+            <form class="auth-form" action="/login" method="post">
+                <div>
+                    <label class="label" for="email">Email</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-envelope"></i>
+                        <input id="email" class="text-input" type="email" name="email" placeholder="name@example.com" required>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="label" for="password">Password</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-lock"></i>
+                        <input id="password" class="text-input" type="password" name="password" placeholder="Enter your password" required>
+                    </div>
+                </div>
+
+                <button class="submit-button" type="submit">
+                    Sign In
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <span class="auth-meta">Need an account? <a href="/register" class="inline-link">Register here</a></span>
+                <span class="auth-meta">Admin access? <a href="/admin-login" class="inline-link">Use admin login</a></span>
+            </div>
+        </section>
+    </div>
+</div>
+
+</body>
+</html>
